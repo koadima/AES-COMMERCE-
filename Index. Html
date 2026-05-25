@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES Commerce - Marketplace Sahel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        /* ========== ÉCRAN DE CONNEXION ========== */
+        #authScreen {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .auth-header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: #ecf0f1;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 25px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .country-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .country-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #ecf0f1;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .country-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #229954;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ========== ÉCRAN PRINCIPAL ========== */
+        #mainScreen {
+            display: none;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+
+        .search-bar:focus {
+            outline: none;
+        }
+
+        .categories-scroll {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            overflow-x: auto;
+            background: white;
+            scrollbar-width: none;
+        }
+
+        .categories-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-chip {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .category-chip.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .products-grid {
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: #ecf0f1;
+        }
+
+        .product-info {
+            padding: 12px;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+
+        .product-location {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        /* ========== MODAL DÉTAILS PRODUIT ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            position: relative;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .modal-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 15px;
+        }
+
+        .modal-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-add-cart {
+            flex: 1;
+            padding: 15px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-chat {
+            padding: 15px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* ========== PANIER ========== */
+        #cartScreen {
+            display: none;
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding-bottom: 100px;
+        }
+
+        .cart-header {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .cart-list {
+            padding: 15px;
+        }
+
+        .cart-item {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: #27ae60;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ========== PAIEMENT ========== */
+        #checkoutScreen {
+            display: none;
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding-bottom: 20px;
+        }
+
+        .checkout-content {
+            padding: 20px;
+        }
+
+        .checkout-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .payment-methods {
+            display: grid;
+            gap: 10px;
+        }
+
+        .payment-method {
+            padding: 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .payment-method.active {
+            border-color: #27ae60;
+            background: #e8f5e9;
+        }
+
+        .total-summary {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .total-amount {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* ========== CHAT ========== */
+        #chatScreen {
+            display: none;
+            height: 100vh;
+            background: #e5ddd5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .message {
+            max-width: 80%;
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 15px;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            background: #dcf8c6;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.received {
+            background: white;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .chat-input-container {
+            background: white;
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+
+        .send-btn {
+            background: #25d366;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* ========== ANIMATIONS ========== */
+        .fade-in {
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 600px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .auth-container {
+                padding: 30px 20px;
+            }
+        }
+
+        /* ========== NOTIFICATION TOAST ========== */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 2000;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                bottom: -50px;
+                opacity: 0;
+            }
+            to {
+                bottom: 80px;
+                opacity: 1;
+            }
+        }
+
+        /* ========== LOADER ========== */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== ÉCRAN DE CONNEXION ========== -->
+    <div id="authScreen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>🛍️ AES Commerce</h1>
+                <p>Mali • Burkina Faso • Niger • Bénin</p>
+            </div>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('login')">Connexion</div>
+                <div class="auth-tab" onclick="switchAuthTab('signup')">Inscription</div>
+            </div>
+
+            <!-- Formulaire de connexion -->
+            <div id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="exemple@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••">
+                </div>
+                <button class="btn-primary" onclick="handleLogin()">Se connecter</button>
+            </div>
+
+            <!-- Formulaire d'inscription -->
+            <div id="signupForm" class="auth-form">
+                <div class="form-group">
+                    <label>Nom complet</label>
+                    <input type="text" id="signupName" placeholder="Votre nom">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" id="signupPhone" placeholder="70 12 34 56">
+                </div>
+                <div class="form-group">
+                    <label>Pays</label>
+                    <div class="country-selector">
+                        <button class="country-btn active" onclick="selectCountry(this, 'Mali')">🇲🇱 Mali</button>
+                        <button class="country-btn" onclick="selectCountry(this, 'Burkina Faso')">🇧🇫 Burkina Faso</button>
+                        <button class="country-btn" onclick="selectCountry(this, 'Niger')">🇳🇪 Niger</button>
+                        <button class="country-btn" onclick="selectCountry(this, 'Bénin')">🇧🇯 Bénin</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signupEmail" placeholder="exemple@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="signupPassword" placeholder="••••••••">
+                </div>
+                <button class="btn-primary" onclick="handleSignup()">S'inscrire</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ÉCRAN PRINCIPAL ========== -->
+    <div id="mainScreen">
+        <div class="app-header">
+            <div class="header-top">
+                <div class="header-title">AES Commerce</div>
+                <div class="header-icons">
+                    <button class="icon-btn" onclick="showCart()">
+                        🛒
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </button>
+                    <button class="icon-btn" onclick="handleLogout()">🚪</button>
+                </div>
+            </div>
+            <input type="text" class="search-bar" placeholder="🔍 Rechercher un produit..." oninput="searchProducts(this.value)">
+        </div>
+
+        <div class="categories-scroll">
+            <div class="category-chip active" onclick="filterCategory(this, 'Tous')">Tous</div>
+            <div class="category-chip" onclick="filterCategory(this, 'Électronique')">📱 Électronique</div>
+            <div class="category-chip" onclick="filterCategory(this, 'Mode')">👔 Mode</div>
+            <div class="category-chip" onclick="filterCategory(this, 'Alimentation')">🍚 Alimentation</div>
+            <div class="category-chip" onclick="filterCategory(this, 'Maison')">🏠 Maison</div>
+            <div class="category-chip" onclick="filterCategory(this, 'Artisanat')">🎨 Artisanat</div>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <!-- ========== MODAL DÉTAILS PRODUIT ========== -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <img id="modalImage" class="modal-image" src="" alt="">
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-price" id="modalPrice"></div>
+                <p class="modal-description" id="modalDescription"></p>
+                <div style="margin-bottom: 15px;">
+                    <strong>📍 Localisation:</strong> <span id="modalLocation"></span>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <strong>🏷️ Catégorie:</strong> <span id="modalCategory"></span>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-add-cart" onclick="addToCart()">
+                        🛒 Ajouter au panier
+                    </button>
+                    <button class="btn-chat" onclick="openChat()">
+                        💬 Chat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ÉCRAN PANIER ========== -->
+    <div id="cartScreen">
+        <div class="cart-header">
+            <button class="back-btn" onclick="closeCart()">←</button>
+            <h2>Mon Panier</h2>
+        </div>
+        <div class="cart-list" id="cartList"></div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">0 FCFA</span>
+            </div>
+            <button class="btn-checkout" onclick="showCheckout()">
+                Passer la commande
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== ÉCRAN PAIEMENT ========== -->
+    <div id="checkoutScreen">
+        <div class="cart-header">
+            <button class="back-btn" onclick="closeCheckout()">←</button>
+            <h2>Paiement</h2>
+        </div>
+        <div class="checkout-content">
+            <div class="total-summary">
+                <div class="total-row">
+                    <span>Sous-total</span>
+                    <span id="checkoutSubtotal">0 FCFA</span>
+                </div>
+                <div class="total-row">
+                    <span>Livraison</span>
+                    <span>1000 FCFA</span>
+                </div>
+                <hr style="margin: 15px 0; opacity: 0.3;">
+                <div class="total-amount" id="checkoutTotal">0 FCFA</div>
+            </div>
+
+            <div class="checkout-section">
+                <h3 class="section-title">Méthode de paiement</h3>
+                <div class="payment-methods">
+                    <div class="payment-method active" onclick="selectPayment(this)">
+                        <span>📱 Orange Money</span>
+                        <span>✓</span>
+                    </div>
+                    <div class="payment-method" onclick="selectPayment(this)">
+                        <span>📱 Moov Money</span>
+                        <span></span>
+                    </div>
+                    <div class="payment-method" onclick="selectPayment(this)">
+                        <span>💳 Wave</span>
+                        <span></span>
+                    </div>
+                    <div class="payment-method" onclick="selectPayment(this)">
+                        <span>📱 MTN Mobile Money</span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkout-section">
+                <h3 class="section-title">Numéro de téléphone</h3>
+                <input type="tel" class="form-group input" id="paymentPhone" placeholder="70 12 34 56" style="width: 100%; padding: 15px; border: 2px solid #ecf0f1; border-radius: 10px; font-size: 16px;">
+            </div>
+
+            <div class="checkout-section">
+                <h3 class="section-title">Adresse de livraison</h3>
+                <textarea id="deliveryAddress" placeholder="Entrez votre adresse complète..." style="width: 100%; padding: 15px; border: 2px solid #ecf0f1; border-radius: 10px; font-size: 16px; min-height: 100px;"></textarea>
+            </div>
+
+            <button class="btn-primary" onclick="processPayment()" style="margin-top: 20px;">
+                💳 Payer maintenant
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== ÉCRAN CHAT ========== -->
+    <div id="chatScreen">
+        <div class="cart-header">
+            <button class="back-btn" onclick="closeChat()">←</button>
+            <h2 id="chatSellerName">Vendeur</h2>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Écrivez un message..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== DONNÉES ========== 
+        let currentUser = null;
+        let selectedCountry = 'Mali';
+        let cart = [];
+        let currentProduct = null;
+        let currentCategory = 'Tous';
+        let messages = [];
+
+        const DEMO_PRODUCTS = [
+            {
+                id: 1,
+                name: 'Téléphone Samsung Galaxy A54',
+                price: 150000,
+                category: 'Électronique',
+                location: 'Bamako, Mali',
+                image: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400',
+                description: 'Smartphone Samsung dernière génération, 128GB, état neuf avec garantie 1 an.',
+                seller: 'Moussa Traoré'
+            },
+            {
+                id: 2,
+                name: 'Boubou Traditionnel Brodé',
+                price: 25000,
+                category: 'Mode',
+                location: 'Ouagadougou, Burkina Faso',
+                image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e41f9?w=400',
+                description: 'Magnifique boubou traditionnel fait main avec broderies dorées.',
+                seller: 'Aminata Compaoré'
+            },
+            {
+                id: 3,
+                name: 'Sac de Riz Parfumé 50kg',
+                price: 35000,
+                category: 'Alimentation',
+                location: 'Niamey, Niger',
+                image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400',
+                description: 'Riz de qualité supérieure, parfumé, idéal pour toute la famille.',
+                seller: 'Ibrahim Sanoussi'
+            },
+            {
+                id: 4,
+                name: 'Ordinateur Portable HP',
+                price: 250000,
+                category: 'Électronique',
+                location: 'Bamako, Mali',
+                image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400',
+                description: 'HP Pavilion 15, Intel Core i5, 8GB RAM, 256GB SSD, écran 15.6"',
+                seller: 'Sekou Konaté'
+            },
+            {
+                id: 5,
+                name: 'Chaussures Nike Air Max',
+                price: 45000,
+                category: 'Mode',
+                location: 'Ouagadougou, Burkina Faso',
+                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400',
+                description: 'Baskets Nike authentiques, taille 42, neuves dans leur boîte.',
+                seller: 'Fatou Sawadogo'
+            },
+            {
+                id: 6,
+                name: 'Canapé d\'angle 5 Places',
+                price: 180000,
+                category: 'Maison',
+                location: 'Niamey, Niger',
+                image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400',
+                description: 'Canapé confortable en tissu gris, modulable, très bon état.',
+                seller: 'Hama Diallo'
+            },
+            {
+                id: 7,
+                name: 'Masque Traditionnel Dogon',
+                price: 55000,
+                category: 'Artisanat',
+                location: 'Bamako, Mali',
+                image: 'https://images.unsplash.com/photo-1582719471137-c3967ffb1c42?w=400',
+                description: 'Masque artisanal authentique, sculpté à la main par des artisans Dogon.',
+                seller: 'Youssouf Diarra'
+            },
+            {
+                id: 8,
+                name: 'Huile de Karité Bio 1L',
+                price: 8000,
+                category: 'Alimentation',
+                location: 'Ouagadougou, Burkina Faso',
+                image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400',
+                description: 'Huile de karité 100% naturelle, pressée à froid, usage alimentaire et cosmétique.',
+                seller: 'Mariam Kaboré'
+            },
+            {
+                id: 9,
+                name: 'Écouteurs Bluetooth JBL',
+                price: 18000,
+                category: 'Électronique',
+                location: 'Cotonou, Bénin',
+                image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400',
+                description: 'Écouteurs sans fil JBL, autonomie 6h, son de qualité.',
+                seller: 'Koffi Mensah'
+            },
+            {
+                id: 10,
+                name: 'Table à Manger 6 Places',
+                price: 95000,
+                category: 'Maison',
+                location: 'Bamako, Mali',
+                image: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?w=400',
+                description: 'Belle table en bois massif avec 6 chaises assorties.',
+                seller: 'Bakary Coulibaly'
+            },
+            {
+                id: 11,
+                name: 'Pagne Wax Premium 6 Yards',
+                price: 12000,
+                category: 'Mode',
+                location: 'Cotonou, Bénin',
+                image: 'https://images.unsplash.com/photo-1610785750673-0471c321b9e3?w=400',
+                description: 'Tissu wax de qualité supérieure, motifs africains colorés.',
+                seller: 'Adjoua N\'Guessan'
+            },
+            {
+                id: 12,
+                name: 'Sac à Dos en Cuir',
+                price: 22000,
+                category: 'Mode',
+                location: 'Niamey, Niger',
+                image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400',
+                description: 'Sac à dos en cuir véritable, fait main, design élégant.',
+                seller: 'Rachid Oumarou'
+            }
+        ];
+
+        // ========== AUTHENTIFICATION ========== 
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('signupForm').classList.add('active');
+            }
+        }
+
+        function selectCountry(btn, country) {
+            document.querySelectorAll('.country-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedCountry = country;
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showToast('❌ Veuillez remplir tous les champs');
+                return;
+            }
+
+            // Simulation de connexion
+            currentUser = {
+                email: email,
+                name: 'Utilisateur',
+                country: 'Mali'
+            };
+
+            localStorage.setItem('aes_user', JSON.stringify(currentUser));
+            showMainScreen();
+            showToast('✅ Connexion réussie !');
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('signupName').value;
+            const phone = document.getElementById('signupPhone').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+
+            if (!name || !phone || !email || !password) {
+                showToast('❌ Veuillez remplir tous les champs');
+                return;
+            }
+
+            // Simulation d'inscription
+            currentUser = {
+                name: name,
+                phone: phone,
+                email: email,
+                country: selectedCountry
+            };
+
+            localStorage.setItem('aes_user', JSON.stringify(currentUser));
+            showMainScreen();
+            showToast('✅ Compte créé avec succès !');
+        }
+
+        function handleLogout() {
+            if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+                currentUser = null;
+                cart = [];
+                localStorage.removeItem('aes_user');
+                localStorage.removeItem('aes_cart');
+                document.getElementById('mainScreen').style.display = 'none';
+                document.getElementById('authScreen').style.display = 'flex';
+                showToast('👋 À bientôt !');
+            }
+        }
+
+        function showMainScreen() {
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+            displayProducts(DEMO_PRODUCTS);
+        }
+
+        // ========== PRODUITS ========== 
+        function displayProducts(products) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => showProductDetails(product);
+                
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">${product.price.toLocaleString()} FCFA</div>
+                        <div class="product-location">📍 ${product.location}</div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+
+            if (products.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><p>Aucun produit trouvé</p></div>';
+            }
+        }
+
+        function filterCategory(chip, category) {
+            document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentCategory = category;
+
+            let filtered = DEMO_PRODUCTS;
+            if (category !== 'Tous') {
+                filtered = DEMO_PRODUCTS.filter(p => p.category === category);
+            }
+            displayProducts(filtered);
+        }
+
+        function searchProducts(query) {
+            let filtered = DEMO_PRODUCTS;
+            
+            if (currentCategory !== 'Tous') {
+                filtered = filtered.filter(p => p.category === currentCategory);
+            }
+            
+            if (query.trim()) {
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(query.toLowerCase()) ||
+                    p.description.toLowerCase().includes(query.toLowerCase())
+                );
+            }
+            
+            displayProducts(filtered);
+        }
+
+        function showProductDetails(product) {
+            currentProduct = product;
+            document.getElementById('modalImage').src = product.image;
+            document.getElementById('modalTitle').textContent = product.name;
+            document.getElementById('modalPrice').textContent = product.price.toLocaleString() + ' FCFA';
+            document.getElementById('modalDescription').textContent = product.description;
+            document.getElementById('modalLocation').textContent = product.location;
+            document.getElementById('modalCategory').textContent = product.category;
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+
+        // ========== PANIER ========== 
+        function addToCart() {
+            const existingItem = cart.find(item => item.id === currentProduct.id);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    ...currentProduct,
+                    quantity: 1
+                });
+            }
+            
+            updateCartBadge();
+            saveCart();
+            closeModal();
+            showToast('✅ Produit ajouté au panier');
+        }
+
+        function updateCartBadge() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartBadge').textContent = totalItems;
+        }
+
+        function saveCart() {
+            localStorage.setItem('aes_cart', JSON.stringify(cart));
+        }
+
+        function loadCart() {
+            const saved = localStorage.getItem('aes_cart');
+            if (saved) {
+                cart = JSON.parse(saved);
+                updateCartBadge();
+            }
+        }
+
+        function showCart() {
+            if (cart.length === 0) {
+                showToast('🛒 Votre panier est vide');
+                return;
+            }
+
+            const cartList = document.getElementById('cartList');
+            cartList.innerHTML = '';
+
+            cart.forEach((item, index) => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <img src="${item.image}" class="cart-item-image">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">${item.price.toLocaleString()} FCFA</div>
+                        <div class="quantity-controls">
+                            <button class="qty-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                            <span style="padding: 0 15px; font-weight: bold;">${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                            <button class="qty-btn" onclick="removeFromCart(${index})" style="margin-left: 10px; border-color: #e74c3c; color: #e74c3c;">🗑️</button>
+                        </div>
+                    </div>
+                `;
+                cartList.appendChild(cartItem);
+            });
+
+            updateCartTotal();
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('cartScreen').style.display = 'block';
+        }
+
+        function closeCart() {
+            document.getElementById('cartScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+        }
+
+        function updateQuantity(index, change) {
+            cart[index].quantity += change;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            saveCart();
+            updateCartBadge();
+            showCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveCart();
+            updateCartBadge();
+            if (cart.length === 0) {
+                closeCart();
+                showToast('🛒 Panier vidé');
+            } else {
+                showCart();
+            }
+        }
+
+        function updateCartTotal() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cartTotal').textContent = total.toLocaleString() + ' FCFA';
+        }
+
+        // ========== PAIEMENT ========== 
+        function showCheckout() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const delivery = 1000;
+            const total = subtotal + delivery;
+
+            document.getElementById('checkoutSubtotal').textContent = subtotal.toLocaleString() + ' FCFA';
+            document.getElementById('checkoutTotal').textContent = total.toLocaleString() + ' FCFA';
+
+            document.getElementById('cartScreen').style.display = 'none';
+            document.getElementById('checkoutScreen').style.display = 'block';
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutScreen').style.display = 'none';
+            document.getElementById('cartScreen').style.display = 'block';
+        }
+
+        function selectPayment(element) {
+            document.querySelectorAll('.payment-method').forEach(m => {
+                m.classList.remove('active');
+                m.querySelector('span:last-child').textContent = '';
+            });
+            element.classList.add('active');
+            element.querySelector('span:last-child').textContent = '✓';
+        }
+
+        function processPayment() {
+            const phone = document.getElementById('paymentPhone').value;
+            const address = document.getElementById('deliveryAddress').value;
+            const paymentMethod = document.querySelector('.payment-method.active span:first-child').textContent;
+
+            if (!phone || !address) {
+                showToast('❌ Veuillez remplir tous les champs');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) + 1000;
+
+            // Simulation de paiement
+            showToast('⏳ Traitement du paiement...');
+
+            setTimeout(() => {
+                alert(`✅ COMMANDE CONFIRMÉE !\n\n` +
+                      `Montant: ${total.toLocaleString()} FCFA\n` +
+                      `Paiement: ${paymentMethod}\n` +
+                      `Téléphone: ${phone}\n\n` +
+                      `Composez *144# ou attendez la notification pour confirmer le paiement.\n\n` +
+                      `Livraison à: ${address}`);
+
+                // Vider le panier
+                cart = [];
+                saveCart();
+                updateCartBadge();
+
+                // Retour à l'accueil
+                document.getElementById('checkoutScreen').style.display = 'none';
+                document.getElementById('mainScreen').style.display = 'block';
+                
+                showToast('🎉 Merci pour votre commande !');
+            }, 2000);
+        }
+
+        // ========== CHAT ========== 
+        function openChat() {
+            if (!currentProduct) return;
+
+            document.getElementById('chatSellerName').textContent = currentProduct.seller;
+            document.getElementById('productModal').classList.remove('active');
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('chatScreen').style.display = 'flex';
+
+            // Messages de démonstration
+            messages = [
+                { text: `Bonjour ! Je suis intéressé par : ${currentProduct.name}`, sent: true, time: new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}) },
+                { text: `Bonjour ! Oui, ce produit est disponible. Comment puis-je vous aider ?`, sent: false, time: new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}) }
+            ];
+
+            displayMessages();
+        }
+
+        function closeChat() {
+            document.getElementById('chatScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            messages.push({
+                text: text,
+                sent: true,
+                time: new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})
+            });
+
+            input.value = '';
+            displayMessages();
+
+            // Réponse automatique simulée
+            setTimeout(() => {
+                const responses = [
+                    'Merci pour votre message !',
+                    'Je reviens vers vous dans quelques instants.',
+                    'Le produit est toujours disponible.',
+                    'Oui, nous pouvons négocier le prix.',
+                    'La livraison est possible dans votre zone.'
+                ];
+                messages.push({
+                    text: responses[Math.floor(Math.random() * responses.length)],
+                    sent: false,
+                    time: new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})
+                });
+                displayMessages();
+            }, 1000);
+        }
+
+        function displayMessages() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+
+            messages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `message ${msg.sent ? 'sent' : 'received'}`;
+                div.innerHTML = `
+                    ${msg.text}
+                    <div class="message-time">${msg.time}</div>
+                `;
+                container.appendChild(div);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ========== NOTIFICATIONS ========== 
+        function showToast(message) {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // ========== INITIALISATION ========== 
+        window.onload = function() {
+            const savedUser = localStorage.getItem('aes_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainScreen();
+            }
+            loadCart();
+        };
+
+        // Fermer la modal en cliquant en dehors
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>
